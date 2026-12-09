@@ -29,13 +29,15 @@ class Workload:
     truth: list[np.ndarray]
 
     @classmethod
-    def build(cls, vectors: np.ndarray, n_queries: int = 200, seed: int = 1) -> "Workload":
+    def build(cls, vectors: np.ndarray, n_queries: int = 200, seed: int = 1, labels=None) -> "Workload":
+        """``labels`` = (tenants, levels) per vector; random but fixed when omitted."""
         rng = np.random.default_rng(seed)
         n = len(vectors)
         cat = Catalog()
-        # item metadata depends only on a fixed seed so tune and holdout sets share policies
-        meta = np.random.default_rng(1234)
-        cat.add_items(range(n), vectors, meta.integers(0, 10, n), meta.integers(0, 3, n))
+        if labels is None:  # item metadata depends only on a fixed seed so tune and holdout sets share policies
+            meta = np.random.default_rng(1234)
+            labels = (meta.integers(0, 10, n), meta.integers(0, 3, n))
+        cat.add_items(range(n), vectors, labels[0], labels[1])
         for t in range(10):
             cat.grant("admin", t, 2)          # sees everything
             if t < 5:

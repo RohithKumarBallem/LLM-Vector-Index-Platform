@@ -15,6 +15,7 @@ from .workload import synthetic
 def main() -> None:
     ap = argparse.ArgumentParser(prog="vecplat")
     ap.add_argument("command", choices=["tournament"])
+    ap.add_argument("--aasld", action="store_true", help="use the bundled AASLD guideline embeddings and metadata-derived access policies")
     ap.add_argument("--npy", help="use your own embeddings (N x D float array) instead of synthetic data")
     ap.add_argument("--n", type=int, default=20000)
     ap.add_argument("--dim", type=int, default=64)
@@ -26,13 +27,20 @@ def main() -> None:
     a = ap.parse_args()
     logging.basicConfig(level=logging.WARNING)
 
-    vectors = normalize(np.load(a.npy)) if a.npy else synthetic(a.n, a.dim, seed=a.seed)
+    labels = None
+    if a.aasld:
+        here = Path(__file__).resolve().parent.parent / "data"
+        vectors = normalize(np.load(here / "aasld_embeddings.npy"))
+        policy = np.load(here / "aasld_policy.npz")
+        labels = (policy["tenant"], policy["level"])
+    else:
+        vectors = normalize(np.load(a.npy)) if a.npy else synthetic(a.n, a.dim, seed=a.seed)
     proposer = None
     if a.llm:
         from .llm import ClaudeProposer
 
         proposer = ClaudeProposer()
-    report = run(vectors, a.trials, a.queries, seed=a.seed, proposer=proposer)
+    report = run(vectors, a.trials, a.queries, seed=a.seed, proposer=proposer, labels=labels)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))

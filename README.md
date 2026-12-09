@@ -21,6 +21,7 @@ pipeline of 31 autonomous agents that competes to find the best query configurat
 pip install -e ".[dev]"
 pytest
 python -m vecplat tournament                          # synthetic clustered vectors
+python -m vecplat tournament --aasld                  # bundled AASLD guideline embeddings and policies
 python -m vecplat tournament --npy embeddings.npy     # your own embeddings
 pip install -e ".[llm]" && python -m vecplat tournament --llm   # LLM-proposed configurations
 ```
@@ -38,6 +39,13 @@ For stable latency comparisons set `OMP_NUM_THREADS=1`. The report is written to
 4. The leaders are re-run on queries none of them tuned on, which decides the winner.
 
 Without `--llm` the agents use their own search strategies and need no model or API key.
+
+## Bundled data
+
+`data/aasld_embeddings.npy` holds 12,788 sentence-embedding vectors (768 dimensions) of AASLD practice
+guideline sections. `data/aasld_policy.npz` derives each vector's access labels from the guideline
+metadata: the tenant is the source guideline and the clearance level is the section heading depth (h2 → 0, h3 → 1, deeper → 2).
+`scripts/extract_aasld_policy.py` regenerates it.
 
 ## Design notes
 

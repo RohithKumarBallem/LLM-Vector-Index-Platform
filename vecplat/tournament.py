@@ -7,9 +7,10 @@ from .agents import make_agents
 from .workload import IndexCache, Workload, evaluate
 
 
-def run(vectors, trials: int = 8, n_queries: int = 200, finalists: int = 8, seed: int = 0, proposer=None, log=print) -> dict:
-    tune = Workload.build(vectors, n_queries, seed=seed + 1)
-    holdout = Workload.build(vectors, n_queries, seed=seed + 1000)
+def run(vectors, trials: int = 8, n_queries: int = 200, finalists: int = 8, seed: int = 0, proposer=None, log=print,
+        labels=None) -> dict:
+    tune = Workload.build(vectors, n_queries, seed=seed + 1, labels=labels)
+    holdout = Workload.build(vectors, n_queries, seed=seed + 1000, labels=labels)
     cache = IndexCache(tune.vectors)
     agents = make_agents(seed, proposer)
     for n, agent in enumerate(agents, 1):

@@ -118,3 +118,12 @@ def test_duplicate_vectors_do_not_lower_exact_recall():
     dup = np.concatenate([X[:500]] * 3)
     w = Workload.build(dup, 40)
     assert evaluate(w, Flat(dup), {}, "prefilter").recall == 1.0
+
+
+def test_bundled_aasld_data_is_consistent():
+    from pathlib import Path
+
+    data = Path(__file__).resolve().parent.parent / "data"
+    vectors, policy = np.load(data / "aasld_embeddings.npy", mmap_mode="r"), np.load(data / "aasld_policy.npz")
+    assert len(vectors) == len(policy["tenant"]) == len(policy["level"]) == 12788
+    assert set(np.unique(policy["level"])) <= {0, 1, 2} and policy["tenant"].max() < 10
