@@ -1,0 +1,17 @@
+[project]
+name = "vecplat"
+version = "0.1.0"
+description = "Vector index platform with SQL access policies, replicated shards and tuning agents"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.60"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["vecplat"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
